@@ -36,6 +36,14 @@ export async function importFile(
   }
 
   const entries = await openZip(file);
+  // Garmin's data export keeps its activities in zips inside the main zip.
+  for (const inner of entries.filter((e) => /\.zip$/i.test(e.name))) {
+    try {
+      entries.push(...(await openZip(await inner.blob())));
+    } catch (e) {
+      result.failed.push({ name: inner.name, reason: e instanceof Error ? e.message : String(e) });
+    }
+  }
   const isRoute = (n: string) =>
     /\.(gpx|tcx|fit|kml|kmz|geojson)(\.gz)?$/i.test(n) && !/(^|\/)(\.|__MACOSX)/.test(n);
   const csv = entries.find((e) => /(^|\/)activities\.csv$/i.test(e.name));
@@ -273,7 +281,8 @@ const humanise = (s: string) => {
 };
 const baseName = (path: string) => path.split('/').pop()!.toLowerCase();
 const titleFrom = (file: string) =>
-  file.split('/').pop()!.replace(/(\.(gpx|tcx|fit|kml|kmz|geojson|json|zip))?(\.gz)?$/i, '').replace(/[_]+/g, ' ').trim() ||
+  // Garmin's export puts the account's email address in front of each file name.
+  file.split('/').pop()!.replace(/^[^\s@]+@[^\s@]+?_(?=\d)/, '').replace(/(\.(gpx|tcx|fit|kml|kmz|geojson|json|zip))?(\.gz)?$/i, '').replace(/[_]+/g, ' ').trim() ||
   'Route';
 
 /** Strava's bulk export keeps activity titles in activities.csv rather than in the route files. */

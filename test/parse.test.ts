@@ -95,6 +95,20 @@ describe('route files', () => {
     expect((await read(zipSync({ 'a.txt': strToU8('x') }), 'a.zip')).failed[0].reason).toMatch(/No route files/);
   });
 
+  it('reads a Garmin export with zips inside the zip', async () => {
+    const inner = zipSync({ 'me@mail.com_123.fit': fit(), 'me@mail.com_124.fit': fit(false) });
+    for (const level of [0, 6] as const) {
+      const zip = zipSync({
+        'DI_CONNECT/DI-Connect-Uploaded-Files/UploadedFiles_0-_Part1.zip': [inner, { level }],
+        'DI_CONNECT/broken.zip': strToU8('not a zip'),
+      });
+      const { routes, withoutGps, failed } = await read(zip, 'garmin.zip');
+      expect(routes.map((r) => r.name)).toEqual(['123']);
+      expect(withoutGps).toBe(1);
+      expect(failed.map((f) => f.name)).toEqual(['DI_CONNECT/broken.zip']);
+    }
+  });
+
   it('refuses files that claim to unpack to an enormous size', async () => {
     const gz = gzipSync(strToU8(gpx));
     new DataView(gz.buffer, gz.byteOffset).setUint32(gz.length - 4, 0xfffffff0, true);

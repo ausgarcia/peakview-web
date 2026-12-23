@@ -1,4 +1,4 @@
-import { inflateSync } from 'fflate';
+import { Inflate, inflateSync } from 'fflate';
 
 /** Larger than any real recording; stops a crafted file from exhausting memory. */
 export const MAX_ROUTE_BYTES = 256 * 2 ** 20;
@@ -6,6 +6,8 @@ export const MAX_ROUTE_BYTES = 256 * 2 ** 20;
 export interface ZipEntry {
   name: string;
   read(): Promise<Uint8Array>;
+  /** Unpacks without holding the whole file in memory, for zips inside zips. */
+  blob(): Promise<Blob>;
 }
 
 /**
@@ -66,20 +68,48 @@ export async function openZip(blob: Blob): Promise<ZipEntry[]> {
     p = extraEnd + commentLen;
     if (name.endsWith('/')) continue;
 
+    const packedBlob = async () => {
+      const local = await view(blob, offset, offset + 30);
+      const start = offset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
+      return blob.slice(start, start + packed);
+    };
+    const unsupported = () => new Error(`${name} uses an unsupported zip compression`);
+
     entries.push({
       name,
+      async blob() {
+        const data = await packedBlob();
+        if (method === 0) return data;
+        if (method === 8) return inflateBlob(data, size);
+        throw unsupported();
+      },
       async read() {
         if (Math.max(size, packed) > MAX_ROUTE_BYTES) throw new Error('The file is too large');
-        const local = await view(blob, offset, offset + 30);
-        const start = offset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
-        const data = new Uint8Array(await blob.slice(start, start + packed).arrayBuffer());
+        const data = new Uint8Array(await (await packedBlob()).arrayBuffer());
         if (method === 0) return data;
         if (method === 8) return inflateSync(data, { out: new Uint8Array(size) });
-        throw new Error(`${name} uses an unsupported zip compression`);
+        throw unsupported();
       },
     });
   }
   return entries;
+}
+
+const CHUNK = 2 ** 20;
+
+async function inflateBlob(data: Blob, size: number): Promise<Blob> {
+  const parts: Blob[] = [];
+  let total = 0;
+  const inflate = new Inflate((out) => {
+    total += out.length;
+    if (total > size) throw new Error('This zip file is damaged');
+    parts.push(new Blob([out as BlobPart]));
+  });
+  for (let at = 0; at < data.size; at += CHUNK) {
+    const piece = new Uint8Array(await data.slice(at, at + CHUNK).arrayBuffer());
+    inflate.push(piece, at + CHUNK >= data.size);
+  }
+  return new Blob(parts);
 }
 
 async function view(blob: Blob, start: number, end: number): Promise<DataView> {
