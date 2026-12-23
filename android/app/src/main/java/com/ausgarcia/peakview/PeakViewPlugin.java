@@ -27,6 +27,9 @@ import java.util.List;
 @CapacitorPlugin(name = "PeakView")
 public class PeakViewPlugin extends Plugin {
 
+    /** Storage left free when copying files that other apps hand over. */
+    private static final long KEEP_FREE_BYTES = 256L * 1024 * 1024;
+
     private final List<Uri> opened = new ArrayList<>();
 
     @Override
@@ -73,8 +76,7 @@ public class PeakViewPlugin extends Plugin {
         }
         JSArray files = new JSArray();
         File dir = new File(getContext().getCacheDir(), "opened");
-        File[] old = dir.listFiles();
-        if (old != null && !uris.isEmpty()) for (File f : old) f.delete();
+        if (!uris.isEmpty()) clear(dir);
         dir.mkdirs();
         try {
             for (int i = 0; i < uris.size(); i++) {
@@ -85,7 +87,10 @@ public class PeakViewPlugin extends Plugin {
                 ) {
                     if (in == null) throw new IOException("The file is not available");
                     byte[] buffer = new byte[64 * 1024];
-                    for (int n; (n = in.read(buffer)) > 0;) out.write(buffer, 0, n);
+                    for (int n; (n = in.read(buffer)) > 0;) {
+                        if (dir.getUsableSpace() < KEEP_FREE_BYTES) throw new IOException("Not enough storage");
+                        out.write(buffer, 0, n);
+                    }
                 }
                 JSObject file = new JSObject();
                 file.put("name", nameOf(uris.get(i)));
@@ -96,8 +101,14 @@ public class PeakViewPlugin extends Plugin {
             result.put("files", files);
             call.resolve(result);
         } catch (IOException | SecurityException e) {
+            clear(dir);
             call.reject("Could not open that file", e);
         }
+    }
+
+    private static void clear(File dir) {
+        File[] files = dir.listFiles();
+        if (files != null) for (File f : files) f.delete();
     }
 
     private String nameOf(Uri uri) {
