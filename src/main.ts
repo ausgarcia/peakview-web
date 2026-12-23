@@ -202,7 +202,8 @@ function pump() {
   if (running && !selected.has(running.hike.id)) stopRun();
   const queue = waiting();
   $('progress').hidden = queue.length === 0;
-  if (!queue.length) { wake?.release(); wake = null; return; }
+  if (!queue.length || paused) { wake?.release(); wake = null; }
+  if (!queue.length) return;
   $('pause').textContent = paused ? 'Resume' : 'Pause';
   if (paused) {
     $('progress-text').textContent = `Paused. ${plural(queue.length, 'hike')} left`;
@@ -251,8 +252,10 @@ function progress(h: Hike, left: number, stage: 'terrain' | 'scan', fraction: nu
 async function keepAwake() {
   if (wake || !('wakeLock' in navigator)) return;
   try {
-    wake = await (navigator as any).wakeLock.request('screen');
-    (wake as any).addEventListener('release', () => { wake = null; });
+    const lock = await (navigator as any).wakeLock.request('screen');
+    if (wake || !running) { lock.release(); return; }
+    wake = lock;
+    lock.addEventListener('release', () => { if (wake === lock) wake = null; });
   } catch { /* Denied on low battery; the calculation still runs. */ }
 }
 
