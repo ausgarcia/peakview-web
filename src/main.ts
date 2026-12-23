@@ -55,7 +55,15 @@ function idFor(r: ParsedRoute): string {
 const sortHikes = () => hikes.sort((a, b) => (b.date ?? b.addedAt) - (a.date ?? a.addedAt));
 const shown = () => hikes.filter((h) => selected.has(h.id));
 
-async function addFiles(files: File[]) {
+let imports: Promise<void> = Promise.resolve();
+
+/** One import at a time, so each one sees the hikes the previous one saved. */
+function addFiles(files: File[]): Promise<void> {
+  const run = () => importFiles(files);
+  return (imports = imports.then(run, run));
+}
+
+async function importFiles(files: File[]) {
   if (!files.length) return;
   const added: Hike[] = [];
   let withoutGps = 0, repeats = 0;
