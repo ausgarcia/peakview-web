@@ -107,6 +107,12 @@ describe('route files', () => {
     expect((await read(zip, 'a.zip')).failed[0].reason).toMatch(/too large/);
   });
 
+  it('keeps a track across the antimeridian continuous', async () => {
+    const line = [[179.99, -16.8], [179.999, -16.8], [-179.99, -16.8], [-179.98, -16.8]];
+    const { routes } = await read(JSON.stringify({ type: 'LineString', coordinates: line }), 'fiji.geojson');
+    expect(routes[0].segments[0].map((p) => p[0])).toEqual([179.99, 179.999, 180.01, 180.02]);
+  });
+
   it('reads the bundled sample', async () => {
     const { routes } = await read(readFileSync('public/sample.gpx'), 'sample.gpx');
     expect(routes[0].segments.flat().length).toBeGreaterThan(200);

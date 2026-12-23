@@ -235,11 +235,14 @@ function clean(routes: RawRoute[], fallbackName: string): ParsedRoute[] {
   const out: ParsedRoute[] = [];
   for (const r of routes) {
     const segments: LngLat[][] = [];
+    let lng: number | null = null;
     for (const seg of r.segments) {
       let current: LngLat[] = [];
       for (const p of seg) {
         const valid = Math.abs(p[1]) < 85 && Math.abs(p[0]) <= 180 && (p[0] !== 0 || p[1] !== 0);
         if (!valid) continue;
+        // Keeps a track that crosses the antimeridian continuous, so it can run past ±180.
+        lng = lng === null ? p[0] : p[0] + 360 * Math.round((lng - p[0]) / 360);
         const last = current[current.length - 1];
         const gap = last ? distance(last, p) : Infinity;
         if (last && gap < MIN_POINT_SPACING_M) continue;
@@ -248,7 +251,7 @@ function clean(routes: RawRoute[], fallbackName: string): ParsedRoute[] {
           segments.push(current);
           current = [];
         }
-        current.push([+p[0].toFixed(6), +p[1].toFixed(6)]);
+        current.push([+lng.toFixed(6), +p[1].toFixed(6)]);
       }
       if (current.length) segments.push(current);
     }
