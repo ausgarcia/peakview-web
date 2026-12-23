@@ -1,6 +1,6 @@
 import { gunzipSync } from 'fflate';
 import { distance, trackLength, type LngLat } from './geo';
-import { openZip } from './zip';
+import { MAX_ROUTE_BYTES, openZip } from './zip';
 
 export interface ParsedRoute {
   name: string;
@@ -85,6 +85,8 @@ async function attempt(_name: string, fn: () => Promise<ParsedRoute[]>): Promise
 /** Formats are recognised by content, because Android often hides the real file name. */
 export async function parseRoute(bytes: Uint8Array, fileName: string): Promise<ParsedRoute[]> {
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    const size = new DataView(bytes.buffer, bytes.byteOffset + bytes.length - 4, 4).getUint32(0, true);
+    if (size > MAX_ROUTE_BYTES) throw new Error('The file is too large');
     return parseRoute(gunzipSync(bytes), fileName.replace(/\.gz$/i, ''));
   }
   if (isZip(bytes)) {

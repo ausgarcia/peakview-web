@@ -95,6 +95,18 @@ describe('route files', () => {
     expect((await read(zipSync({ 'a.txt': strToU8('x') }), 'a.zip')).failed[0].reason).toMatch(/No route files/);
   });
 
+  it('refuses files that claim to unpack to an enormous size', async () => {
+    const gz = gzipSync(strToU8(gpx));
+    new DataView(gz.buffer, gz.byteOffset).setUint32(gz.length - 4, 0xfffffff0, true);
+    expect((await read(gz, 'a.gpx.gz')).failed[0].reason).toMatch(/too large/);
+
+    const zip = zipSync({ 'a.gpx': strToU8(gpx) });
+    const v = new DataView(zip.buffer, zip.byteOffset);
+    const dir = v.getUint32(zip.length - 6, true);
+    v.setUint32(dir + 24, 0xfffffff0, true);
+    expect((await read(zip, 'a.zip')).failed[0].reason).toMatch(/too large/);
+  });
+
   it('reads the bundled sample', async () => {
     const { routes } = await read(readFileSync('public/sample.gpx'), 'sample.gpx');
     expect(routes[0].segments.flat().length).toBeGreaterThan(200);

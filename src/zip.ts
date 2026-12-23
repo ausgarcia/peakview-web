@@ -1,5 +1,8 @@
 import { inflateSync } from 'fflate';
 
+/** Larger than any real recording; stops a crafted file from exhausting memory. */
+export const MAX_ROUTE_BYTES = 256 * 2 ** 20;
+
 export interface ZipEntry {
   name: string;
   read(): Promise<Uint8Array>;
@@ -66,6 +69,7 @@ export async function openZip(blob: Blob): Promise<ZipEntry[]> {
     entries.push({
       name,
       async read() {
+        if (Math.max(size, packed) > MAX_ROUTE_BYTES) throw new Error('The file is too large');
         const local = await view(blob, offset, offset + 30);
         const start = offset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
         const data = new Uint8Array(await blob.slice(start, start + packed).arrayBuffer());
