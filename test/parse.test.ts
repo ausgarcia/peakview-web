@@ -119,6 +119,23 @@ describe('route files', () => {
     const dir = v.getUint32(zip.length - 6, true);
     v.setUint32(dir + 24, 0xfffffff0, true);
     expect((await read(zip, 'a.zip')).failed[0].reason).toMatch(/too large/);
+
+    const outer = zipSync({ 'b.zip': zip });
+    const o = new DataView(outer.buffer, outer.byteOffset);
+    const outerDir = o.getUint32(outer.length - 6, true);
+    // ZIP64 sizes are the only way to claim more than 4 GB, so swap in an extra field.
+    const extra = new Uint8Array(12);
+    new DataView(extra.buffer).setUint16(0, 1, true);
+    new DataView(extra.buffer).setUint16(2, 8, true);
+    new DataView(extra.buffer).setBigUint64(4, 2n ** 40n, true);
+    const at = outerDir + 46 + 'b.zip'.length;
+    const big = new Uint8Array(outer.length + 12);
+    big.set(outer.subarray(0, at)); big.set(extra, at); big.set(outer.subarray(at), at + 12);
+    const b = new DataView(big.buffer);
+    b.setUint32(outerDir + 24, 0xffffffff, true);
+    b.setUint16(outerDir + 30, 12, true);
+    b.setUint32(big.length - 10, o.getUint32(outer.length - 10, true) + 12, true);
+    expect((await read(big, 'b.zip')).failed[0]).toEqual({ name: 'b.zip', reason: 'The file is too large' });
   });
 
   it('keeps a track across the antimeridian continuous', async () => {
