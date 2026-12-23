@@ -47,7 +47,7 @@ const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 
 
 function idFor(r: ParsedRoute): string {
   let h = 0x811c9dc5;
-  const text = `${r.date}|${r.segments.map((s) => `${s.length},${s[0]},${s[s.length - 1]}`).join('|')}`;
+  const text = `${r.date}|${r.segments.map((s) => s.join()).join('|')}`;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
   return `${(h >>> 0).toString(36)}-${r.segments.flat().length.toString(36)}`;
 }
