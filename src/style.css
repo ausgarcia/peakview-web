@@ -50,7 +50,7 @@ button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent);
   background: var(--bg);
   border-right: 1px solid var(--border);
 }
-#grip { display: none; }
+#collapse { display: none; }
 #panel header { display: flex; align-items: center; gap: 12px; padding: 16px; }
 #panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #panel-body > section, #panel-body > footer { padding: 0 16px 16px; }
@@ -129,9 +129,9 @@ body.dropping #map::after { content: ''; position: absolute; inset: 8px; border:
     padding-bottom: env(safe-area-inset-bottom);
     z-index: 3;
   }
-  #grip { display: block; width: 100%; min-height: 28px; border: 0; background: none; padding: 0; }
-  #grip::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--muted); }
-  #panel header { padding: 0 16px 12px; }
+  #collapse { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
+  #panel header { padding: 12px 16px; }
+  #panel.collapsed #collapse svg { transform: rotate(180deg); }
   #panel-body { overflow-y: auto; }
   #panel.collapsed #panel-body { display: none; }
   #library, #hikes { flex: none; overflow: visible; }

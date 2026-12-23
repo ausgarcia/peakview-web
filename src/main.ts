@@ -346,10 +346,10 @@ function bind() {
     view.setFlat(flat);
   };
   $('save').onclick = exportImage;
-  $('grip').onclick = () => {
+  $('collapse').onclick = () => {
     const collapsed = $('panel').classList.toggle('collapsed');
-    $('grip').setAttribute('aria-expanded', String(!collapsed));
-    $('grip').setAttribute('aria-label', collapsed ? 'Expand panel' : 'Collapse panel');
+    $('collapse').setAttribute('aria-expanded', String(!collapsed));
+    $('collapse').setAttribute('aria-label', collapsed ? 'Expand panel' : 'Collapse panel');
   };
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--sheet', `${$('panel').offsetHeight}px`);
