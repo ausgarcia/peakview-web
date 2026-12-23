@@ -1,6 +1,6 @@
 import { keyOf, TILE, type TileId } from './plan';
 
-const TOP_ZOOM = 2;
+const TOP_ZOOM = 0;
 
 export interface Node { tile: TileId; leaf: boolean; bands: Uint8Array }
 

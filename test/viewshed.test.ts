@@ -79,6 +79,12 @@ describe('viewshed', () => {
     expect(parent.bands[1]).toBe(0);
   });
 
+  it('covers every zoom up to the whole world', () => {
+    const bands = new Uint8Array(TILE * TILE).fill(3);
+    const zooms = buildPyramid([{ tile: { z: 8, x: 40, y: 90 }, leaf: true, bands }]).map((n) => n.tile.z);
+    expect(zooms).toEqual([8, 7, 6, 5, 4, 3, 2, 1, 0]);
+  });
+
   it('resamples at an even spacing', () => {
     const pts = resample([[[0, 0], [0, 0.01], [0, 0.03]]], 100);
     for (let i = 1; i < pts.length - 1; i++) expect(distance(pts[i - 1], pts[i])).toBeCloseTo(100, 0);

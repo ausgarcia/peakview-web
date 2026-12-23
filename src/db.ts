@@ -19,7 +19,7 @@ export interface ViewshedIndex {
 }
 
 /** Raise when the calculation changes so that saved results are redone. */
-export const VIEWSHED_VERSION = 1;
+export const VIEWSHED_VERSION = 2;
 
 let opening: Promise<IDBDatabase> | undefined;
 
