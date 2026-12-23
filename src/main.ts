@@ -60,6 +60,8 @@ async function addFiles(files: File[]) {
   const added: Hike[] = [];
   let withoutGps = 0, repeats = 0;
   const problems: { name: string; reason: string }[] = [];
+  // Computed from the tracks, so hikes saved with an older id format still count.
+  const known = new Map(hikes.map((h) => [idFor(h), h.id]));
   for (const file of files) {
     busy(`Reading ${file.name}`);
     try {
@@ -68,8 +70,10 @@ async function addFiles(files: File[]) {
       problems.push(...result.failed);
       for (const r of result.routes) {
         const id = idFor(r);
-        selected.add(id);
-        if (hikes.some((h) => h.id === id) || added.some((h) => h.id === id)) { repeats++; continue; }
+        const saved = known.get(id);
+        selected.add(saved ?? id);
+        if (saved) { repeats++; continue; }
+        known.set(id, id);
         added.push({ ...r, id, lengthM: trackLength(r.segments), addedAt: Date.now() });
       }
     } catch (e) {
