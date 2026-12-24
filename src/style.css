@@ -1,0 +1,140 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f141d;
+  --surface: #1a212d;
+  --hover: #232c3a;
+  --border: #2d3746;
+  --text: #eef2f6;
+  --muted: #9aa7b8;
+  --accent: #ffb000;
+  --accent-text: #1c1300;
+  --radius: 10px;
+  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 19px; font-weight: 650; flex: 1; }
+h2 { font-size: 15px; font-weight: 600; flex: 1; }
+.muted { color: var(--muted); font-size: 14px; }
+
+button, select, input[type='search'] {
+  font: inherit;
+  color: inherit;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+button { cursor: pointer; }
+button:hover { background: var(--hover); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+button.quiet { border-color: transparent; background: transparent; color: var(--accent); padding: 0 10px; }
+button.quiet:hover { background: var(--hover); }
+button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#map { position: fixed; inset: 0 0 0 360px; background: var(--bg); }
+#panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+#collapse { display: none; }
+#panel header { display: flex; align-items: center; gap: 12px; padding: 16px; }
+#panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#panel-body > section, #panel-body > footer { padding: 0 16px 16px; }
+#empty { display: grid; gap: 12px; }
+#empty button { justify-self: start; }
+
+#progress { padding: 0 16px 14px; }
+.progress-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.progress-row span { flex: 1; min-width: 0; }
+progress { width: 100%; height: 6px; accent-color: var(--accent); display: block; }
+
+#controls { display: grid; gap: 4px; }
+#controls label { display: flex; justify-content: space-between; gap: 12px; }
+#controls input:not(:last-child) { margin-bottom: 8px; }
+output { color: var(--muted); font-variant-numeric: tabular-nums; }
+input[type='range'] { width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
+
+#library { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.library-head { display: flex; align-items: center; }
+#hikes { list-style: none; margin: 0 -8px; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+#hikes li { display: flex; align-items: center; border-radius: 8px; content-visibility: auto; contain-intrinsic-size: auto 56px; }
+#hikes li:hover { background: var(--surface); }
+#hikes input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+#hikes .tick { display: grid; place-items: center; width: 40px; height: 52px; cursor: pointer; }
+#hikes button { background: none; border: 0; }
+#hikes .open { flex: 1; min-width: 0; text-align: left; padding: 6px 4px; }
+#hikes .open span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hikes .meta { color: var(--muted); font-size: 13px; }
+#hikes .remove { width: 40px; padding: 0; color: var(--muted); font-size: 20px; }
+#hikes .remove:hover { color: var(--text); }
+#panel-body footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
+
+.tools { position: fixed; top: 12px; left: 372px; z-index: 2; display: flex; gap: 8px; }
+.tools button { background: var(--bg); }
+.tools button:hover { background: var(--hover); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 68px;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+#busy { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgb(6 9 16 / 0.6); }
+#busy p { padding: 16px 20px; background: var(--surface); border-radius: var(--radius); margin: 16px; }
+body.dropping #map::after { content: ''; position: absolute; inset: 8px; border: 2px dashed var(--accent); border-radius: var(--radius); z-index: 3; }
+
+.maplibregl-ctrl-group { background: var(--bg); border: 1px solid var(--border); }
+.maplibregl-ctrl-group:not(:empty) { box-shadow: none; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--border); }
+.maplibregl-ctrl-group button { background: none; }
+.maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-ctrl-scale { background: rgb(15 20 29 / 0.7); color: var(--text); border-color: var(--text); }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib.maplibregl-compact { background: rgb(15 20 29 / 0.8); color: var(--muted); }
+.maplibregl-ctrl-attrib-button { filter: invert(1); }
+
+@media (max-width: 760px) {
+  #map { inset: 0; }
+  .tools { left: 12px; top: calc(12px + env(safe-area-inset-top)); }
+  .maplibregl-ctrl-top-right { top: env(safe-area-inset-top); }
+  #panel {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 56vh;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 3;
+  }
+  #collapse { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
+  #panel header { padding: 12px 16px; }
+  #panel.collapsed #collapse svg { transform: rotate(180deg); }
+  #panel-body { overflow-y: auto; }
+  #panel.collapsed #panel-body { display: none; }
+  #library, #hikes { flex: none; overflow: visible; }
+  .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: var(--sheet, 0); }
+  #toast { top: calc(68px + env(safe-area-inset-top)); width: max-content; }
+}

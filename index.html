@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f141d" />
+    <meta name="description" content="See everything that was visible from your hikes, on 3D terrain." />
+    <title>PeakView</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <main id="map" aria-label="3D map"></main>
+
+    <div class="tools">
+      <button id="fit" type="button">Fit hikes</button>
+      <button id="flat" type="button" aria-pressed="false">Top-down</button>
+      <button id="save" type="button">Save image</button>
+    </div>
+
+    <aside id="panel" aria-label="Hikes and visibility">
+      <header>
+        <h1>PeakView</h1>
+        <button id="add" class="primary" type="button">Add hikes</button>
+        <input id="file" type="file" multiple hidden />
+        <button id="collapse" type="button" aria-expanded="true" aria-controls="panel-body" aria-label="Collapse panel">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </header>
+
+      <div id="progress" hidden>
+        <div class="progress-row">
+          <span id="progress-text"></span>
+          <button id="pause" class="quiet" type="button">Pause</button>
+        </div>
+        <progress id="progress-bar" max="1" value="0"></progress>
+      </div>
+
+      <div id="panel-body">
+        <section id="empty" hidden>
+          <p>Add a route file to see everything that was visible from it.</p>
+          <p class="muted">GPX, TCX, FIT, KML, KMZ or GeoJSON. You can also add the whole .zip from Strava's "Download your data".</p>
+          <button id="sample" type="button">Try a sample hike</button>
+        </section>
+
+        <section id="controls">
+          <label for="haze"><span>Haze</span><output id="haze-value" for="haze"></output></label>
+          <input id="haze" type="range" min="1" step="1" />
+          <label for="dark"><span>Shade on hidden terrain</span><output id="dark-value" for="dark"></output></label>
+          <input id="dark" type="range" min="20" max="100" step="5" />
+        </section>
+
+        <section id="library">
+          <div class="library-head">
+            <h2 id="count"></h2>
+            <button id="all" class="quiet" type="button">All time</button>
+            <button id="none" class="quiet" type="button">None</button>
+          </div>
+          <input id="search" type="search" placeholder="Filter by name, year or activity" aria-label="Filter hikes" />
+          <ul id="hikes"></ul>
+        </section>
+
+        <footer>
+          <label for="units">Units</label>
+          <select id="units"><option value="mi">Miles</option><option value="km">Kilometres</option></select>
+        </footer>
+      </div>
+    </aside>
+
+    <div id="toast" role="status" hidden></div>
+    <div id="busy" role="alert" hidden><p></p></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

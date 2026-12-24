@@ -1,0 +1,9 @@
+{
+  "appId": "com.ausgarcia.peakview",
+  "appName": "PeakView",
+  "webDir": "dist",
+  "backgroundColor": "#0b0f17",
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}
