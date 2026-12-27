@@ -135,7 +135,7 @@ function review(
     ['New hikes', added.length.toLocaleString()],
     [added.length === 1 ? 'Distance' : 'Total distance', length(added.reduce((sum, h) => sum + h.lengthM, 0))],
     [first === last ? 'Date' : 'Dates', first === last ? first : `${first} to ${last}`],
-    ['Already added', skipped.repeats > 0 && skipped.repeats.toLocaleString()],
+    ['Duplicates', skipped.repeats > 0 && skipped.repeats.toLocaleString()],
     ['Without GPS', skipped.withoutGps > 0 && plural(skipped.withoutGps, 'file')],
     ['Could not be read', skipped.unread > 0 && plural(skipped.unread, 'file')],
     ['Time to calculate', humanTime(seconds)],
