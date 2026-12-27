@@ -30,3 +30,7 @@ Set `PEAKVIEW_KEYSTORE` (path) and `PEAKVIEW_KEYSTORE_PASSWORD` to sign the rele
 ## Data
 
 Imagery © Esri, Maxar, Earthstar Geographics. Terrain © [Mapterhorn](https://mapterhorn.com/attribution). The sample trail is © OpenStreetMap contributors.
+
+## License
+
+© 2026 Austin Garcia. All rights reserved. The source is public but not open source; see [LICENSE](LICENSE).

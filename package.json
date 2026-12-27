@@ -2,6 +2,7 @@
   "name": "peakview-web",
   "private": true,
   "version": "0.1.3",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
