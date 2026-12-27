@@ -104,6 +104,25 @@ input[type='range'] { width: 100%; height: 28px; margin: 0; accent-color: var(--
 }
 #busy { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgb(6 9 16 / 0.6); }
 #busy p { padding: 16px 20px; background: var(--surface); border-radius: var(--radius); margin: 16px; }
+
+#review {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+#review::backdrop { background: rgb(6 9 16 / 0.6); }
+#review form { display: grid; gap: 14px; }
+#review h2 { font-size: 18px; overflow-wrap: anywhere; }
+#review dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+#review dt { color: var(--muted); }
+#review dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+#review .actions { display: flex; justify-content: flex-end; gap: 8px; }
+#review .actions button { min-height: 44px; min-width: 96px; }
+
 body.dropping #map::after { content: ''; position: absolute; inset: 8px; border: 2px dashed var(--accent); border-radius: var(--radius); z-index: 3; }
 
 .maplibregl-ctrl-group { background: var(--bg); border: 1px solid var(--border); }

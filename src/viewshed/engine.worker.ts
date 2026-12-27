@@ -1,13 +1,10 @@
 import { deflateSync } from 'fflate';
 import { saveViewshed, VIEWSHED_VERSION, type Hike, type ViewshedIndex } from '../db';
 import { decodeDem, fetchDem } from './dem';
-import { keyOf, pickViewpoints, planTiles, resample, wrapX } from './plan';
+import { keyOf, pickViewpoints, planTiles, resample, viewpointCount, wrapX } from './plan';
 import { buildPyramid } from './pyramid';
 import type { ScanJob } from './scan.worker';
 import { Terrain } from './terrain';
-
-const VIEWPOINT_SPACING_M = 150;
-const MAX_VIEWPOINTS = 160;
 
 export interface EngineRequest { hike: Hike; maxTiles: number; workers: number }
 export type EngineReply =
@@ -43,8 +40,7 @@ async function run({ hike, maxTiles, workers }: EngineRequest): Promise<Viewshed
   }));
 
   const terrain = new Terrain(tiles, heights);
-  const count = Math.max(2, Math.min(MAX_VIEWPOINTS, Math.ceil(hike.lengthM / VIEWPOINT_SPACING_M)));
-  const viewpoints = pickViewpoints(fine, (p) => terrain.atLngLat(...p), count);
+  const viewpoints = pickViewpoints(fine, (p) => terrain.atLngLat(...p), viewpointCount(hike.lengthM));
 
   let scanned = 0;
   const team = Math.min(workers, viewpoints.length);
