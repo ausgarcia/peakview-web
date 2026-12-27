@@ -5,6 +5,12 @@ export const TILE = 512;
 export const MIN_LEAF_ZOOM = 8;
 export const MAX_ZOOM = 12;
 
+const VIEWPOINT_SPACING_M = 150;
+const MAX_VIEWPOINTS = 160;
+
+export const viewpointCount = (lengthM: number) =>
+  Math.max(2, Math.min(MAX_VIEWPOINTS, Math.ceil(lengthM / VIEWPOINT_SPACING_M)));
+
 export interface TileId { z: number; x: number; y: number }
 export const keyOf = (t: TileId) => `${t.z}/${t.x}/${t.y}`;
 export const parseKey = (k: string): TileId => {

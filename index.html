@@ -68,6 +68,18 @@
       </div>
     </aside>
 
+    <dialog id="review" aria-labelledby="review-title">
+      <form method="dialog">
+        <h2 id="review-title"></h2>
+        <dl id="review-facts"></dl>
+        <p id="review-note" class="muted"></p>
+        <div class="actions">
+          <button value="cancel">Cancel</button>
+          <button class="primary" value="add" autofocus>Add</button>
+        </div>
+      </form>
+    </dialog>
+
     <div id="toast" role="status" hidden></div>
     <div id="busy" role="alert" hidden><p></p></div>
     <script type="module" src="/src/main.ts"></script>

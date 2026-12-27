@@ -1,5 +1,6 @@
 import './style.css';
 import { deleteHike, loadHikes, loadIndexes, saveHikes, type Hike } from './db';
+import { expectedSeconds, humanTime, learnSpeed } from './estimate';
 import { trackLength } from './geo';
 import { RouteMap } from './map';
 import { onFilesOpened, saveImage } from './native';
@@ -11,12 +12,13 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const phone = matchMedia('(max-width: 760px)');
 const handheld = matchMedia('(pointer: coarse)').matches;
 
-interface Settings { band: number; darkness: number; units: 'mi' | 'km'; hidden: string[] }
+interface Settings { band: number; darkness: number; units: 'mi' | 'km'; hidden: string[]; speed: number | null }
 const settings: Settings = {
   band: HAZE_STOPS_KM.indexOf(80) + 1,
   darkness: 70,
   units: /^(en-(US|GB)|en)$/.test(navigator.language) ? 'mi' : 'km',
   hidden: [],
+  speed: null,
   ...JSON.parse(localStorage.getItem('settings') ?? '{}'),
 };
 const persist = () => {
@@ -58,14 +60,15 @@ const shown = () => hikes.filter((h) => selected.has(h.id));
 let imports: Promise<void> = Promise.resolve();
 
 /** One import at a time, so each one sees the hikes the previous one saved. */
-function addFiles(files: File[]): Promise<void> {
-  const run = () => importFiles(files);
+function addFiles(files: File[], ask = true): Promise<void> {
+  const run = () => importFiles(files, ask);
   return (imports = imports.then(run, run));
 }
 
-async function importFiles(files: File[]) {
+async function importFiles(files: File[], ask: boolean) {
   if (!files.length) return;
   const added: Hike[] = [];
+  const found = new Set<string>();
   let withoutGps = 0, repeats = 0;
   const problems: { name: string; reason: string }[] = [];
   // Computed from the tracks, so hikes saved with an older id format still count.
@@ -79,7 +82,7 @@ async function importFiles(files: File[]) {
       for (const r of result.routes) {
         const id = idFor(r);
         const saved = known.get(id);
-        selected.add(saved ?? id);
+        found.add(saved ?? id);
         if (saved) { repeats++; continue; }
         known.set(id, id);
         added.push({ ...r, id, lengthM: trackLength(r.segments), addedAt: Date.now() });
@@ -88,6 +91,9 @@ async function importFiles(files: File[]) {
       problems.push({ name: file.name, reason: e instanceof Error ? e.message : String(e) });
     }
   }
+  busy(null);
+  if (ask && added.length && !(await review(files, added, { repeats, withoutGps, unread: problems.length }))) return;
+  for (const id of found) selected.add(id);
   try {
     if (added.length) {
       await saveHikes(added);
@@ -96,11 +102,10 @@ async function importFiles(files: File[]) {
       navigator.storage?.persist?.();
     }
   } catch {
-    busy(null);
+    for (const h of added) selected.delete(h.id);
     toast('There is not enough storage on this device to save these hikes.');
     return;
   }
-  busy(null);
   const notes = [
     added.length ? `Added ${plural(added.length, 'hike')}.` : '',
     repeats ? `${plural(repeats, 'hike')} already in your library.` : '',
@@ -111,6 +116,45 @@ async function importFiles(files: File[]) {
   toast(notes.join(' ') || 'No route found in that file.');
   changed();
   if (added.length) frame(added);
+}
+
+/** Shows what is about to be added and how long it will take. Resolves to false when cancelled. */
+function review(
+  files: File[],
+  added: Hike[],
+  skipped: { repeats: number; withoutGps: number; unread: number },
+): Promise<boolean> {
+  const dates = added.flatMap((h) => h.date ?? []).sort((a, b) => a - b);
+  const first = dates.length ? day(dates[0]) : '', last = dates.length ? day(dates[dates.length - 1]) : '';
+  const time = humanTime(expectedSeconds(added.map((h) => h.lengthM), handheld, settings.speed ?? 1));
+  const facts: [string, string | false][] = [
+    ['File', files.length === 1 ? files[0].name : `${files.length.toLocaleString()} files`],
+    ['New hikes', added.length.toLocaleString()],
+    [added.length === 1 ? 'Distance' : 'Total distance', length(added.reduce((sum, h) => sum + h.lengthM, 0))],
+    [first === last ? 'Date' : 'Dates', first === last ? first : `${first} to ${last}`],
+    ['Already added', skipped.repeats > 0 && skipped.repeats.toLocaleString()],
+    ['Without GPS', skipped.withoutGps > 0 && plural(skipped.withoutGps, 'file')],
+    ['Could not be read', skipped.unread > 0 && plural(skipped.unread, 'file')],
+    ['Time to calculate', time],
+  ];
+  $('review-title').textContent = added.length === 1 ? `Add ${added[0].name}?` : `Add ${plural(added.length, 'hike')}?`;
+  $('review-facts').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label;
+    dd.textContent = value as string;
+    return [dt, dd];
+  }));
+  $('review-note').textContent = [
+    settings.speed === null && 'This is a rough guess until this device has finished its first hike.',
+    'Keep PeakView open while it calculates. You can pause and finish later.',
+  ].filter(Boolean).join(' ');
+
+  const dialog = $<HTMLDialogElement>('review');
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'add'), { once: true });
+  });
 }
 
 async function remove(h: Hike) {
@@ -226,9 +270,20 @@ function pump() {
   const hike = queue[0];
   const worker = new Worker(new URL('./viewshed/engine.worker.ts', import.meta.url), { type: 'module' });
   const run = (running = { hike, worker });
+  const started = performance.now();
+  let slept = document.hidden;
+  const onHide = () => { slept = true; };
+  document.addEventListener('visibilitychange', onHide, { once: true });
   const finish = (error?: string) => {
     if (running !== run) return;
     stopRun();
+    document.removeEventListener('visibilitychange', onHide);
+    // Phones suspend the page in the background, which would make the device look slow.
+    if (!error && !slept) {
+      const expected = expectedSeconds([hike.lengthM], handheld);
+      settings.speed = learnSpeed(settings.speed, (performance.now() - started) / 1000 / expected);
+      persist();
+    }
     if (error) {
       failed.set(hike.id, error);
       toast(`Could not work out the view from ${hike.name}: ${error}`, 'Try again', () => {
@@ -319,7 +374,7 @@ function bind() {
   input.onchange = () => { addFiles([...input.files!]); input.value = ''; };
   $('sample').onclick = async () => {
     const res = await fetch('./sample.gpx');
-    addFiles([new File([await res.blob()], 'sample.gpx')]);
+    addFiles([new File([await res.blob()], 'sample.gpx')], false);
   };
   $<HTMLInputElement>('haze').oninput = (e) => {
     settings.band = +(e.target as HTMLInputElement).value;
