@@ -20,7 +20,8 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this, dark, dark);
         // A recreated activity still holds the intent it already handled.
         if (savedInstanceState != null) setIntent(new Intent());
-        getOnBackPressedDispatcher().addCallback(this, closeDialogOnBack);
+        // There is no bridge when the phone has no usable WebView.
+        if (getBridge() != null) getOnBackPressedDispatcher().addCallback(this, closeDialogOnBack);
     }
 
     private final OnBackPressedCallback closeDialogOnBack = new OnBackPressedCallback(true) {
