@@ -92,7 +92,10 @@ async function importFiles(files: File[], ask: boolean) {
     }
   }
   busy(null);
-  if (ask && added.length && !(await review(files, added, { repeats, withoutGps, unread: problems.length }))) return;
+  // Hidden hikes that never finished are shown again, so they get calculated too.
+  const resumed = hikes.filter((h) => found.has(h.id) && !selected.has(h.id) && !ready.has(h.id) && !failed.has(h.id));
+  const seconds = expectedSeconds([...added, ...resumed].map((h) => h.lengthM), handheld, settings.speed ?? 1);
+  if (ask && added.length && !(await review(files, added, seconds, { repeats, withoutGps, unread: problems.length }))) return;
   for (const id of found) selected.add(id);
   try {
     if (added.length) {
@@ -122,11 +125,11 @@ async function importFiles(files: File[], ask: boolean) {
 function review(
   files: File[],
   added: Hike[],
+  seconds: number,
   skipped: { repeats: number; withoutGps: number; unread: number },
 ): Promise<boolean> {
   const dates = added.flatMap((h) => h.date ?? []).sort((a, b) => a - b);
   const first = dates.length ? day(dates[0]) : '', last = dates.length ? day(dates[dates.length - 1]) : '';
-  const time = humanTime(expectedSeconds(added.map((h) => h.lengthM), handheld, settings.speed ?? 1));
   const facts: [string, string | false][] = [
     ['File', files.length === 1 ? files[0].name : `${files.length.toLocaleString()} files`],
     ['New hikes', added.length.toLocaleString()],
@@ -135,7 +138,7 @@ function review(
     ['Already added', skipped.repeats > 0 && skipped.repeats.toLocaleString()],
     ['Without GPS', skipped.withoutGps > 0 && plural(skipped.withoutGps, 'file')],
     ['Could not be read', skipped.unread > 0 && plural(skipped.unread, 'file')],
-    ['Time to calculate', time],
+    ['Time to calculate', humanTime(seconds)],
   ];
   $('review-title').textContent = added.length === 1 ? `Add ${added[0].name}?` : `Add ${plural(added.length, 'hike')}?`;
   $('review-facts').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value]) => {
