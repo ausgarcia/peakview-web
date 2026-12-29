@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="public/icon-512.png" alt="PeakView" width="96" />
+  <img src="docs/store/feature-graphic.png" alt="PeakView — See every peak and valley visible from your hikes" width="100%" />
+</p>
+
+<p align="center">
+  <img src="public/icon-512.png" alt="PeakView" width="72" />
 </p>
 
 <h1 align="center">PeakView</h1>
@@ -14,20 +18,20 @@
   <a href="LICENSE">License</a>
 </p>
 
-## Screenshots
+## Google Play Store Showcase
 
-<table>
-  <tr>
-    <td align="center" width="72%">
-      <img src="docs/screenshots/desktop.png" alt="PeakView desktop view showing 3D terrain and viewshed for Mount Si Trail" />
-      <br /><sub>Desktop</sub>
-    </td>
-    <td align="center" width="28%">
-      <img src="docs/screenshots/mobile.png" alt="PeakView mobile view showing 3D terrain and collapsible bottom panel" />
-      <br /><sub>Mobile</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/store/phone-1.png" alt="3D terrain viewshed along Mount Si Trail" width="210" />
+  <img src="docs/store/phone-2.png" alt="Haze and hidden-terrain shading controls" width="210" />
+  <img src="docs/store/phone-3.png" alt="Top-down line-of-sight viewshed analysis" width="210" />
+  <img src="docs/store/phone-4.png" alt="On-device GPS route import summary and time estimate" width="210" />
+</p>
+
+## Desktop View
+
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="PeakView desktop view showing 3D terrain and viewshed for Mount Si Trail" width="90%" />
+</p>
 
 ## Release Status
 
