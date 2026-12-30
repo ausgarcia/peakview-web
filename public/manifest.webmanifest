@@ -4,6 +4,7 @@
   "description": "See everything that was visible from your hikes, on 3D terrain.",
   "start_url": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f141d",
   "theme_color": "#0f141d",
   "icons": [
